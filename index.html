@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prostate Cancer Screening QI Demo</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #16324f;
+      --muted: #5f7388;
+      --primary: #1f6fb2;
+      --primary-soft: #e8f2fb;
+      --success: #237a57;
+      --warn: #a56a00;
+      --danger: #a53b3b;
+      --border: #d9e3ee;
+      --shadow: 0 10px 30px rgba(15, 41, 68, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eef5fb 0%, #f9fbfd 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1f6fb2 0%, #265f94 100%);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px 0;
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 900px;
+      opacity: 0.96;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    .disclaimer {
+      margin-top: 16px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.28rem;
+    }
+
+    .card h3 {
+      margin: 16px 0 8px 0;
+      font-size: 1rem;
+    }
+
+    .subtext {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .risk-groups {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .risk-box {
+      background: #f9fbfe;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .risk-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.98rem;
+    }
+
+    .risk-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #cfe0f0;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: #7f90a0;
+      font-weight: bold;
+      font-size: 1rem;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    input, select, button, textarea {
+      font: inherit;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .btn.secondary {
+      background: #eef4fa;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn.success { background: var(--success); }
+    .btn.warn { background: var(--warn); }
+    .btn.danger { background: var(--danger); }
+
+    .patient-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .patient-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfdff;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .patient-card:hover {
+      border-color: #bfd3e6;
+      background: #f6fbff;
+    }
+
+    .patient-card.active {
+      border: 2px solid var(--primary);
+      background: #eef7ff;
+    }
+
+    .patient-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .patient-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .risk-badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .high { background: #fdeceb; color: #a53b3b; }
+    .moderate { background: #fff4e1; color: #8a5b00; }
+    .lower { background: #eaf6ec; color: #237a57; }
+
+    .factors {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+
+    .screen-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f7fafc;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .decision-boxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .decision-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+
+    .decision-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.98rem;
+    }
+
+    .decision-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .decision-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pathway {
+      border: 1px dashed #bfd2e6;
+      background: #f7fbff;
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 130px;
+    }
+
+    .pathway strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .pathway ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .metric {
+      border-radius: 16px;
+      padding: 18px;
+      background: #f9fbfe;
+      border: 1px solid var(--border);
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .metric .value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .metric .percent {
+      font-size: 0.96rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f6fafe;
+      border: 1px solid #dbe9f5;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.94rem;
+    }
+
+    .footer-space {
+      height: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .risk-groups,
+      .decision-boxes,
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Prostate Cancer Screening Quality Improvement Demo</h1>
+      <p>
+        A concept prototype for identifying higher-priority populations, supporting shared decision making, and simulating low-friction pathways for prostate cancer screening outreach in a health system setting.
+      </p>
+      <div class="disclaimer">
+        <strong>Important:</strong> This is a conceptual prototype for quality improvement and shared decision support. It does not access real patient data, place medical orders, or provide medical advice.
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="section-label">Screen 1 • Provider-facing logic</div>
+        <h2>Risk Stratification and Demo Patient Cohort</h2>
+        <p class="subtext">
+          Providers can edit baseline risk factors, simulate a fake cohort, and review which patients would be prioritized for shared decision making outreach.
+        </p>
+
+        <div class="risk-groups">
+          <div class="risk-box">
+            <h4>High Priority Group</h4>
+            <ul>
+              <li>Black men</li>
+              <li>Age ≥45–50</li>
+              <li>Family history or BRCA</li>
+            </ul>
+          </div>
+          <div class="risk-box">
+            <h4>Moderate Risk</h4>
+            <ul>
+              <li>Age ≥50 without other risk factors</li>
+            </ul>
+          </div>
+          <div class="risk-box">
+            <h4>Lower Risk</h4>
+            <ul>
+              <li>Younger men without family history</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Editable Baseline Risk Factors</h3>
+        <div id="factorPills" class="pill-row"></div>
+
+        <div class="controls">
+          <div style="flex:1; min-width:260px;">
+            <input id="newFactorInput" type="text" placeholder="Add a custom risk factor, then click Add" />
+          </div>
+          <button class="btn secondary" id="addFactorBtn">Add Factor</button>
+          <button class="btn" id="simulateBtn">Simulate Fake Patients</button>
+          <button class="btn secondary" id="resetBtn">Reset Demo</button>
+        </div>
+
+        <div class="note">
+          This screen uses <strong>demo-only patient profiles</strong> to illustrate how an outreach system could identify men who may benefit from shared decision making around PSA screening.
+        </div>
+
+        <div id="patientList" class="patient-list"></div>
+
+        <div class="disclaimer" style="background:#f6fafe;color:var(--text); border-color:#dbe6f1;">
+          <strong>Important:</strong> This is a conceptual prototype for quality improvement and shared decision support. It does not access real patient data, place medical orders, or provide medical advice.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Screen 2 • Patient-facing decision layer</div>
+        <div class="screen-tabs">
+          <button id="patientTabBtn" class="tab active">Patient View</button>
+          <button id="dashboardTabBtn" class="tab">Tiny Dashboard</button>
+        </div>
+
+        <div id="patientView">
+          <h2>Shared Decision Support</h2>
+          <p class="subtext">
+            This screen simulates what a patient-facing shared decision support layer could look like after a higher-priority patient is identified.
+          </p>
+
+          <div id="selectedPatientBox" class="note">
+            Select a fake patient from the provider-facing screen to activate this decision layer.
+          </div>
+
+          <div class="decision-boxes">
+            <div class="decision-box">
+              <h4>Potential Benefits</h4>
+              <ul>
+                <li>May support earlier detection</li>
+                <li>May identify disease before symptoms appear</li>
+                <li>May help guide next steps in care</li>
+              </ul>
+            </div>
+            <div class="decision-box">
+              <h4>Potential Risks</h4>
+              <ul>
+                <li>False positives</li>
+                <li>Anxiety or uncertainty</li>
+                <li>Overdiagnosis and follow-up testing</li>
+              </ul>
+            </div>
+            <div class="decision-box">
+              <h4>If PSA Is Elevated</h4>
+              <ul>
+                <li>Results are reviewed</li>
+                <li>Additional discussion may occur</li>
+                <li>Referral to urology may be offered</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>Would you like to consider a PSA blood test?</h3>
+          <div class="decision-actions">
+            <button class="btn success" id="yesBtn">Yes</button>
+            <button class="btn warn" id="unsureBtn">Not Sure</button>
+            <button class="btn danger" id="noBtn">No</button>
+          </div>
+
+          <div id="pathwayOutput" class="pathway">
+            <strong>Next-step pathway will appear here</strong>
+            <ul>
+              <li>This prototype is for demonstration of workflow logic only.</li>
+              <li>No actual order is placed in this demo.</li>
+              <li>No billing or insurance processing occurs in this demo.</li>
+            </ul>
+          </div>
+
+          <div class="disclaimer" style="background:#f6fafe;color:var(--text); border-color:#dbe6f1; margin-top:16px;">
+            <strong>Important:</strong> This is a conceptual prototype for quality improvement and shared decision support. It does not access real patient data, place medical orders, or provide medical advice.
+          </div>
+        </div>
+
+        <div id="dashboardView" style="display:none;">
+          <h2>Decision Dashboard</h2>
+          <p class="subtext">
+            A simple view showing how patient responses could be tracked at the quality improvement level.
+          </p>
+
+          <div class="dashboard">
+            <div class="metric">
+              <div class="label">% choose YES</div>
+              <div class="value" id="yesCount">0</div>
+              <div class="percent" id="yesPct">0%</div>
+            </div>
+            <div class="metric">
+              <div class="label">% choose NOT SURE</div>
+              <div class="value" id="unsureCount">0</div>
+              <div class="percent" id="unsurePct">0%</div>
+            </div>
+            <div class="metric">
+              <div class="label">% choose NO</div>
+              <div class="value" id="noCount">0</div>
+              <div class="percent" id="noPct">0%</div>
+            </div>
+          </div>
+
+          <div class="note">
+            Example quality improvement uses could include tracking patient interest, uncertainty, and re-offer logic over time while preserving a shared decision making framework.
+          </div>
+
+          <div class="disclaimer" style="background:#f6fafe;color:var(--text); border-color:#dbe6f1;">
+            <strong>Important:</strong> This is a conceptual prototype for quality improvement and shared decision support. It does not access real patient data, place medical orders, or provide medical advice.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-space"></div>
+  </div>
+
+  <script>
+    const defaultFactors = [
+      "Black men",
+      "Age ≥45–50",
+      "Family history of prostate cancer",
+      "BRCA mutation history"
+    ];
+
+    let riskFactors = [...defaultFactors];
+    let patients = [];
+    let selectedPatientId = null;
+
+    const decisions = {
+      yes: 0,
+      unsure: 0,
+      no: 0
+    };
+
+    const patientNames = [
+      "James Carter", "Marcus Johnson", "David Robinson", "Michael Davis",
+      "Andre Thompson", "Leonard Brooks", "Samuel White", "Darnell Walker",
+      "Anthony Lewis", "Terrence Hall", "Isaiah Green", "Malik Harris"
+    ];
+
+    const factorPills = document.getElementById("factorPills");
+    const newFactorInput = document.getElementById("newFactorInput");
+    const addFactorBtn = document.getElementById("addFactorBtn");
+    const simulateBtn = document.getElementById("simulateBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const patientList = document.getElementById("patientList");
+    const selectedPatientBox = document.getElementById("selectedPatientBox");
+    const pathwayOutput = document.getElementById("pathwayOutput");
+
+    const yesBtn = document.getElementById("yesBtn");
+    const unsureBtn = document.getElementById("unsureBtn");
+    const noBtn = document.getElementById("noBtn");
+
+    const patientTabBtn = document.getElementById("patientTabBtn");
+    const dashboardTabBtn = document.getElementById("dashboardTabBtn");
+    const patientView = document.getElementById("patientView");
+    const dashboardView = document.getElementById("dashboardView");
+
+    function renderFactors() {
+      factorPills.innerHTML = "";
+      riskFactors.forEach((factor, index) => {
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        pill.innerHTML = `
+          <span>${factor}</span>
+          <button title="Remove factor" onclick="removeFactor(${index})">×</button>
+        `;
+        factorPills.appendChild(pill);
+      });
+    }
+
+    function removeFactor(index) {
+      riskFactors.splice(index, 1);
+      renderFactors();
+    }
+
+    window.removeFactor = removeFactor;
+
+    function addFactor() {
+      const value = newFactorInput.value.trim();
+      if (!value) return;
+      if (!riskFactors.includes(value)) {
+        riskFactors.push(value);
+      }
+      newFactorInput.value = "";
+      renderFactors();
+    }
+
+    function getRandomAge() {
+      return Math.floor(Math.random() * 31) + 40; // 40-70
+    }
+
+    function maybe(probability) {
+      return Math.random() < probability;
+    }
+
+    function buildPatient(name, idx) {
+      const age = getRandomAge();
+      const isBlack = maybe(0.5);
+      const familyHistory = maybe(0.28);
+      const brca = maybe(0.08);
+
+      const presentFactors = [];
+
+      if (isBlack && riskFactors.some(f => f.toLowerCase().includes("black"))) {
+        presentFactors.push("Black men");
+      }
+
+      if (age >= 45 && riskFactors.some(f => f.toLowerCase().includes("45") || f.toLowerCase().includes("50") || f.toLowerCase().includes("age"))) {
+        presentFactors.push(`Age ${age}`);
+      }
+
+      if (familyHistory && riskFactors.some(f => f.toLowerCase().includes("family"))) {
+        presentFactors.push("Family history of prostate cancer");
+      }
+
+      if (brca && riskFactors.some(f => f.toLowerCase().includes("brca"))) {
+        presentFactors.push("BRCA mutation history");
+      }
+
+      const customFactors = riskFactors.filter(f =>
+        !["Black men", "Age ≥45–50", "Family history of prostate cancer", "BRCA mutation history"].includes(f)
+      );
+
+      customFactors.forEach(f => {
+        if (maybe(0.18)) presentFactors.push(f);
+      });
+
+      let riskLevel = "Lower Risk";
+      let riskClass = "lower";
+
+      const highPriority =
+        (isBlack && age >= 45) || familyHistory || brca;
+
+      const moderateRisk =
+        !highPriority && age >= 50;
+
+      if (highPriority) {
+        riskLevel = "High Priority";
+        riskClass = "high";
+      } else if (moderateRisk) {
+        riskLevel = "Moderate Risk";
+        riskClass = "moderate";
+      }
+
+      return {
+        id: idx + 1,
+        name,
+        age,
+        factors: presentFactors.length ? presentFactors : ["No major baseline factors triggered in demo"],
+        riskLevel,
+        riskClass,
+        response: null
+      };
+    }
+
+    function simulatePatients() {
+      patients = patientNames.slice(0, 9).map((name, idx) => buildPatient(name, idx));
+      selectedPatientId = patients.length ? patients[0].id : null;
+      renderPatients();
+      renderSelectedPatient();
+      resetPathway();
+    }
+
+    function renderPatients() {
+      patientList.innerHTML = "";
+      if (!patients.length) {
+        patientList.innerHTML = `
+          <div class="note">
+            No demo cohort loaded yet. Click <strong>Simulate Fake Patients</strong> to generate a sample outreach list.
+          </div>
+        `;
+        return;
+      }
+
+      patients.forEach(patient => {
+        const card = document.createElement("div");
+        card.className = `patient-card ${patient.id === selectedPatientId ? "active" : ""}`;
+        card.onclick = () => {
+          selectedPatientId = patient.id;
+          renderPatients();
+          renderSelectedPatient();
+          resetPathway();
+        };
+
+        card.innerHTML = `
+          <div class="patient-top">
+            <div>
+              <div class="patient-name">${patient.name}</div>
+              <div class="subtext">Fake patient • Age ${patient.age}</div>
+            </div>
+            <div class="risk-badge ${patient.riskClass}">${patient.riskLevel}</div>
+          </div>
+          <div class="factors"><strong>Factors present:</strong> ${patient.factors.join(", ")}</div>
+        `;
+
+        patientList.appendChild(card);
+      });
+    }
+
+    function getSelectedPatient() {
+      return patients.find(p => p.id === selectedPatientId) || null;
+    }
+
+    function renderSelectedPatient() {
+      const patient = getSelectedPatient();
+
+      if (!patient) {
+        selectedPatientBox.innerHTML = `
+          Select a fake patient from the provider-facing screen to activate this decision layer.
+        `;
+        return;
+      }
+
+      selectedPatientBox.innerHTML = `
+        <strong>${patient.name}</strong><br>
+        Fake patient profile for demonstration only.<br>
+        <span class="subtext">
+          Age ${patient.age} • ${patient.riskLevel} • Factors: ${patient.factors.join(", ")}
+        </span>
+      `;
+    }
+
+    function resetPathway() {
+      pathwayOutput.innerHTML = `
+        <strong>Next-step pathway will appear here</strong>
+        <ul>
+          <li>This prototype is for demonstration of workflow logic only.</li>
+          <li>No actual order is placed in this demo.</li>
+          <li>No billing or insurance processing occurs in this demo.</li>
+        </ul>
+      `;
+    }
+
+    function updateDashboard() {
+      const total = decisions.yes + decisions.unsure + decisions.no;
+
+      document.getElementById("yesCount").textContent = decisions.yes;
+      document.getElementById("unsureCount").textContent = decisions.unsure;
+      document.getElementById("noCount").textContent = decisions.no;
+
+      document.getElementById("yesPct").textContent = total ? `${Math.round((decisions.yes / total) * 100)}%` : "0%";
+      document.getElementById("unsurePct").textContent = total ? `${Math.round((decisions.unsure / total) * 100)}%` : "0%";
+      document.getElementById("noPct").textContent = total ? `${Math.round((decisions.no / total) * 100)}%` : "0%";
+    }
+
+    function recordDecision(type) {
+      const patient = getSelectedPatient();
+      if (!patient) {
+        pathwayOutput.innerHTML = `
+          <strong>No patient selected</strong>
+          <ul>
+            <li>Please select a fake patient from the provider-facing panel first.</li>
+          </ul>
+        `;
+        return;
+      }
+
+      if (patient.response) {
+        decisions[patient.response] = Math.max(0, decisions[patient.response] - 1);
+      }
+
+      patient.response = type;
+      decisions[type] += 1;
+      updateDashboard();
+
+      if (type === "yes") {
+        pathwayOutput.innerHTML = `
+          <strong>Patient selected: YES</strong>
+          <ul>
+            <li>Patient indicates willingness to proceed with PSA screening after reviewing benefits, risks, and possible next steps.</li>
+            <li>Conceptual next step: route into a low-friction lab pathway or clinician-supported follow-up workflow.</li>
+            <li>If elevated, the conceptual workflow could include result review and optional urology referral.</li>
+            <li>This demo does not place orders, assign billing codes, or generate real referrals.</li>
+          </ul>
+        `;
+      }
+
+      if (type === "unsure") {
+        pathwayOutput.innerHTML = `
+          <strong>Patient selected: NOT SURE</strong>
+          <ul>
+            <li>Patient would like more discussion before deciding.</li>
+            <li>Conceptual next step: offer quick telehealth, PCP discussion, or urology discussion.</li>
+            <li>This pathway preserves shared decision making rather than forcing immediate testing.</li>
+            <li>This demo does not schedule real appointments.</li>
+          </ul>
+        `;
+      }
+
+      if (type === "no") {
+        pathwayOutput.innerHTML = `
+          <strong>Patient selected: NO</strong>
+          <ul>
+            <li>Patient declines testing at this time.</li>
+            <li>Conceptual next step: document preference and re-offer later rather than closing the pathway permanently.</li>
+            <li>This reflects a quality improvement approach that respects informed choice.</li>
+            <li>This demo does not write to an actual medical record.</li>
+          </ul>
+        `;
+      }
+    }
+
+    function showPatientView() {
+      patientTabBtn.classList.add("active");
+      dashboardTabBtn.classList.remove("active");
+      patientView.style.display = "block";
+      dashboardView.style.display = "none";
+    }
+
+    function showDashboardView() {
+      dashboardTabBtn.classList.add("active");
+      patientTabBtn.classList.remove("active");
+      dashboardView.style.display = "block";
+      patientView.style.display = "none";
+    }
+
+    addFactorBtn.addEventListener("click", addFactor);
+    simulateBtn.addEventListener("click", simulatePatients);
+
+    resetBtn.addEventListener("click", () => {
+      riskFactors = [...defaultFactors];
+      patients = [];
+      selectedPatientId = null;
+      decisions.yes = 0;
+      decisions.unsure = 0;
+      decisions.no = 0;
+      renderFactors();
+      renderPatients();
+      renderSelectedPatient();
+      resetPathway();
+      updateDashboard();
+      showPatientView();
+    });
+
+    newFactorInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addFactor();
+    });
+
+    yesBtn.addEventListener("click", () => recordDecision("yes"));
+    unsureBtn.addEventListener("click", () => recordDecision("unsure"));
+    noBtn.addEventListener("click", () => recordDecision("no"));
+
+    patientTabBtn.addEventListener("click", showPatientView);
+    dashboardTabBtn.addEventListener("click", showDashboardView);
+
+    renderFactors();
+    renderPatients();
+    renderSelectedPatient();
+    updateDashboard();
+  </script>
+</body>
+</html>
